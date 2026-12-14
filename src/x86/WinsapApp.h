@@ -162,6 +162,7 @@ private:
     void StopPlayback(HWND hwnd, const wchar_t* status);
     void ShowHelpTopics(HWND hwnd);
     void SyncLockedLowerStart();
+    void GoToTimePosition(HWND hwnd, bool upper);
     void MovePanels(HWND hwnd, int direction, bool bySkip);
 
     // DPI handling

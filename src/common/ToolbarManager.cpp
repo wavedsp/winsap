@@ -300,11 +300,11 @@ HWND ToolbarManager::CreateStatusline(HWND hwndParent)
 
     if (m_hwndStatus) {
         // Scale status bar part widths for DPI
-        // Base widths at 96 DPI: coord(190), mark up(100), mark down(100),
+        // Base widths at 96 DPI: coord(250), mark up(100), mark down(100),
         // raw rate(100), wav rate(100), rest(-1)
-        // The coordinate pane has to hold a spectrogram readout, which is the
-        // longest of the three: " (00:00:01.234, 21094 Hz)".
-        int baseWidths[STATUSBAR_POSITION_COUNT] = {190, 290, 390, 490, 590, -1};
+        // The coordinate pane has to hold the longest readout, a waveform one
+        // with its time: " (123456789, -2147483648)  12:34:56.789" (~212 px).
+        int baseWidths[STATUSBAR_POSITION_COUNT] = {250, 350, 450, 550, 650, -1};
         int iPanesPosition[STATUSBAR_POSITION_COUNT];
         for (int i = 0; i < STATUSBAR_POSITION_COUNT; i++) {
             if (baseWidths[i] == -1) {

@@ -190,6 +190,14 @@ public:
         return false;
     }
     DWORD* GetSamplingRates() { return m_samplingRate; }
+    // Rate used for every time shown for the panel: the lowest open slot with
+    // a rate, or 8 kHz when there is none
+    DWORD GetTimeSamplingRate() const {
+        for (int i = 0; i < PANELMAXFILE; i++) {
+            if (m_flag[i] != 0 && m_samplingRate[i] != 0) return m_samplingRate[i];
+        }
+        return 8000;
+    }
     long* GetFileHeaderLengths() { return m_fileHeaderLength; }
     char** GetBuffers() { return m_buf; }
     int* GetBufActiveFlags() { return m_bufActive; }

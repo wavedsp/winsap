@@ -87,12 +87,14 @@
 #define ID_UP_DATACURSOR                1023
 #define ID_UP_LIMIT                     1024
 #define ID_UP_PAGENUMBERS               1025
+#define ID_UP_GOTOTIME                  1026
 #define ID_DOWN_FRAMELENGTH             1031
 #define ID_DOWN_GOTOFRAME               1032
 #define ID_DOWN_NUMBEROFFRAMES          1033
 #define ID_DOWN_DATACURSOR              1034
 #define ID_DOWN_LIMIT                   1035
 #define ID_DOWN_PAGENUMBERS             1036
+#define ID_DOWN_GOTOTIME                1037
 #define ID_TOOLS_MOVEFRAMEFORWARD       1040
 #define ID_TOOLS_MOVEFRAMEBACKWARD      1041
 #define ID_TOOLS_FASTFORWARD            1042

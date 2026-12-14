@@ -67,6 +67,36 @@ bool InputDialog::Show(HWND hwndParent, const wchar_t* title,
     return false;
 }
 
+bool InputDialog::Show(HWND hwndParent, const wchar_t* title,
+                      const wchar_t* prompt, std::wstring& value,
+                      Validator validate, const wchar_t* invalidMessage)
+{
+    if (!prompt || !validate) {
+        return false;
+    }
+
+    DialogData data;
+    data.prompt = prompt;
+    data.value = value;
+    data.isFloat = false;
+    data.validate = validate;
+    data.invalidMessage = invalidMessage;
+
+    INT_PTR result = DialogBoxParam(
+        GetModuleHandle(nullptr),
+        MAKEINTRESOURCE(IDD_INPUTDIALOG),
+        hwndParent,
+        DialogProc,
+        reinterpret_cast<LPARAM>(&data)
+    );
+
+    if (result == IDOK) {
+        value = data.value;
+        return true;
+    }
+    return false;
+}
+
 INT_PTR CALLBACK InputDialog::DialogProc(HWND hwnd, UINT msg,
                                         WPARAM wParam, LPARAM lParam)
 {
@@ -146,6 +176,19 @@ INT_PTR CALLBACK InputDialog::DialogProc(HWND hwnd, UINT msg,
         case IDOK: {
             wchar_t buffer[256];
             GetDlgItemText(hwnd, IDC_INPUT_PARAMETER, buffer, 256);
+
+            if (data->validate) {
+                if (data->validate(buffer)) {
+                    data->value = buffer;
+                    EndDialog(hwnd, IDOK);
+                } else {
+                    MessageBox(hwnd,
+                        data->invalidMessage ? data->invalidMessage : L"Please enter a valid value.",
+                        L"Invalid Input", MB_OK | MB_ICONERROR);
+                    SetFocus(GetDlgItem(hwnd, IDC_INPUT_PARAMETER));
+                }
+                return TRUE;
+            }
 
             // Validate before closing dialog
             try {

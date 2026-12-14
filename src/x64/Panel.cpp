@@ -17,6 +17,7 @@
 #include "Panel.h"
 #include "DrawContext.h"
 #include "FftKernel.h"
+#include "TimePosition.h"
 #include "WinsapApp.h"
 #include <string.h>
 #include <cmath>
@@ -1087,29 +1088,11 @@ void Panel::DrawFrameInfo(const DrawContext& ctx)
     // Calculate and display the visible time interval
     int64_t startSamples = static_cast<int64_t>(m_frameBegin) * m_frameLength;
     int64_t endSamples = static_cast<int64_t>(m_frameBegin + m_frameNum) * m_frameLength;
-    DWORD samplingRate = 8000;
+    const DWORD samplingRate = GetTimeSamplingRate();
 
-    // Get sampling rate from first active file
-    for (int i = 0; i < PANELMAXFILE; i++) {
-        if (m_flag[i] != 0 && m_samplingRate[i] != 0) {
-            samplingRate = m_samplingRate[i];
-            break;
-        }
-    }
-
-    auto formatTime = [samplingRate](int64_t samples, WCHAR* buffer, size_t bufferLength) {
-        const int64_t totalMilliseconds = samples * 1000 / samplingRate;
-        const int64_t hours = totalMilliseconds / 3600000;
-        const int64_t minutes = (totalMilliseconds / 60000) % 60;
-        const int64_t seconds = (totalMilliseconds / 1000) % 60;
-        const int64_t milliseconds = totalMilliseconds % 1000;
-        swprintf_s(buffer, bufferLength, L"%02lld:%02lld:%02lld.%03lld",
-                   hours, minutes, seconds, milliseconds);
-    };
-
-    formatTime(startSamples, out, _countof(out));
+    winsap::FormatTimePosition(startSamples, samplingRate, out, _countof(out));
     TextOut(ctx.memDC, panelBox.a.x + START_TIME_POS * ctx.charWidth, yPos, out, (int)wcslen(out));
-    formatTime(endSamples, out, _countof(out));
+    winsap::FormatTimePosition(endSamples, samplingRate, out, _countof(out));
     TextOut(ctx.memDC, panelBox.a.x + END_TIME_POS * ctx.charWidth, yPos, out, (int)wcslen(out));
 
     // Draw filenames after time with matching colors

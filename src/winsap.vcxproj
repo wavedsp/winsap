@@ -153,6 +153,7 @@
     <ClInclude Include="common\framework.h" />
     <ClInclude Include="common\helpwindow.h" />
     <ClInclude Include="common\InputDialog.h" />
+    <ClInclude Include="common\TimePosition.h" />
     <ClInclude Include="common\Resource.h" />
     <ClInclude Include="common\FftKernel.h" />
     <ClInclude Include="common\SpectrogramCache.h" />

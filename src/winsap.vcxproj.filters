@@ -29,6 +29,7 @@
     <ClInclude Include="common\framework.h"><Filter>Common</Filter></ClInclude>
     <ClInclude Include="common\helpwindow.h"><Filter>Common</Filter></ClInclude>
     <ClInclude Include="common\InputDialog.h"><Filter>Common</Filter></ClInclude>
+    <ClInclude Include="common\TimePosition.h"><Filter>Common</Filter></ClInclude>
     <ClInclude Include="common\Resource.h"><Filter>Common</Filter></ClInclude>
     <ClInclude Include="common\SpectrogramCache.h"><Filter>Common</Filter></ClInclude>
     <ClInclude Include="common\SpectrogramPalette.h"><Filter>Common</Filter></ClInclude>

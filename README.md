@@ -67,12 +67,14 @@ means nothing on either spectrum:
 
 | Display | Readout |
 | --- | --- |
-| Waveform | `(sample, amplitude)` |
+| Waveform | `(sample, amplitude)  00:00:01.234` |
 | Line spectrum | `(3520 Hz, -42 dB)` |
 | Spectrogram | `(00:00:01.234, 3520 Hz)` |
 
 Spectrogram time is measured from the start of the file, not the start of the
-view, because that is what you are usually trying to locate.
+view, because that is what you are usually trying to locate. The waveform time
+is too, and like the times on the panel's frame line it uses the sampling rate
+of the panel's lowest open file slot.
 
 Every spectrum display now reaches Nyquist. `FFT_CUT_OFF` used to be 900 bins of
 a 2048-point transform, which stopped the axis at 0.44 x sample rate - 7031 Hz
@@ -185,6 +187,9 @@ by this artwork; it is not a general-purpose SVG converter.
 - Right-click twice in a waveform to mark a range; right-click again to clear
   it. Save As exports slot 0 from the upper marked panel, or the lower panel
   when the upper panel is not marked.
+- Up/Down > Goto Time Position starts the panel at the frame holding a time,
+  entered as `hh:mm:ss.mmm` or shortened: `5.35` is 5.35 s and `2:5.45` is
+  00:02:05.450. The time uses the same sampling rate as the panel's frame line.
 - Navigation, goto, frame-count, frame-length changes, and zoom are clamped to
   the longest open track in each panel. Lock Starting Frame makes the lower
   start follow the resulting clamped upper start; Sync Panels also copies frame

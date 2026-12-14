@@ -22,10 +22,13 @@
 #include <commdlg.h>
 #include "DrawContext.h"
 #include "InputDialog.h"
+#include "TimePosition.h"
 #include "WinsapHelp.h"
 #include "SpectrogramSettings.h"
 #include "WindowPlacement.h"
 #include <algorithm>
+#include <climits>
+#include <cmath>
 
 // ===================== Reload helpers =======================
 // Reload All is best effort: a file that cannot be reopened keeps the copy
@@ -79,6 +82,8 @@ static const WCHAR* CommandStatusText(int command)
     case ID_DOWN_FRAMELENGTH:          return L"Set down frame length.";
     case ID_UP_GOTOFRAME:              return L"Set upper start frame.";
     case ID_DOWN_GOTOFRAME:            return L"Set down start frame.";
+    case ID_UP_GOTOTIME:               return L"Set upper start time.";
+    case ID_DOWN_GOTOTIME:             return L"Set down start time.";
     case ID_UP_NUMBEROFFRAMES:         return L"Set upper visible frame count.";
     case ID_DOWN_NUMBEROFFRAMES:       return L"Set down visible frame count.";
     case ID_UP_PAGENUMBERS:            return L"Set upper frame skip.";
@@ -1092,8 +1097,13 @@ void WinsapApp::OnMouseMove(HWND hwnd, WPARAM wParam, LPARAM lParam)
                        hours, minutes, secs, millis, hz);
         }
         else {
-            // Waveform: sample index against amplitude, as it always was.
-            swprintf_s(statusText, 256, L" (%lld, %d)", xCoord, yCoord);
+            // Waveform: sample index against amplitude, as it always was, then
+            // the time from the start of the file at the panel info line's rate
+            const int64_t fileSample = static_cast<int64_t>(frameBegin) * frameLength + xCoord;
+            WCHAR timeText[32];
+            winsap::FormatTimePosition(fileSample, panel->GetTimeSamplingRate(),
+                                       timeText, _countof(timeText));
+            swprintf_s(statusText, 256, L" (%lld, %d)  %s", xCoord, yCoord, timeText);
         }
 
         if (hwndStatus) {
@@ -1299,6 +1309,69 @@ void WinsapApp::OnRButtonDown(HWND hwnd, WPARAM wParam, LPARAM lParam)
             return;
         }
     }
+}
+
+static bool IsValidTimePosition(const wchar_t* text)
+{
+    double seconds = 0.0;
+    return winsap::ParseTimePosition(text, seconds);
+}
+
+// Moves a panel so the frame holding the requested time is the first one on
+// screen. Time follows the same rate as the panel info line.
+void WinsapApp::GoToTimePosition(HWND hwnd, bool upper)
+{
+    Panel& panel = upper ? m_upperPanel : m_lowerPanel;
+    if (!panel.IsActive()) {
+        return;
+    }
+    const DWORD rate = panel.GetTimeSamplingRate();
+    const int frameLength = panel.GetFrameLength();
+    if (frameLength <= 0) {
+        return;
+    }
+
+    WCHAR current[32];
+    winsap::FormatTimePosition(static_cast<int64_t>(panel.GetFrameBegin()) * frameLength,
+                               rate, current, _countof(current));
+    std::wstring text = current;
+    WCHAR prompt[160];
+    swprintf_s(prompt, L"Enter time position at %lu Hz (hh:mm:ss.mmm, e.g. 5.35 or 2:05.45):",
+               static_cast<unsigned long>(rate));
+    if (!InputDialog::Show(hwnd, L"Go To Time Position", prompt, text, IsValidTimePosition,
+                           L"Please enter a time as hh:mm:ss.mmm, mm:ss.mmm or seconds, "
+                           L"e.g. 1:02:05.450, 2:5.45 or 5.35.")) {
+        return;
+    }
+
+    double seconds = 0.0;
+    winsap::ParseTimePosition(text.c_str(), seconds);
+    const long long sample = std::llround(seconds * static_cast<double>(rate));
+    const long long frame = std::min<long long>(sample / frameLength, INT_MAX);
+    const int requested = static_cast<int>(frame);
+
+    WCHAR wanted[32];
+    winsap::FormatTimePosition(sample, rate, wanted, _countof(wanted));
+    if (panel.SetFrameBegin(requested)) {
+        WCHAR message[256];
+        swprintf_s(message, L"Requested time %s (frame %d) was adjusted to frame %d "
+                             L"to fit the available data.",
+                   wanted, requested, panel.GetFrameBegin());
+        MessageBox(hwnd, message, L"Go To Time Position", MB_OK | MB_ICONINFORMATION);
+    }
+    if (upper) {
+        SyncLockedLowerStart();
+    }
+
+    WCHAR start[32];
+    winsap::FormatTimePosition(static_cast<int64_t>(panel.GetFrameBegin()) * frameLength,
+                               rate, start, _countof(start));
+    WCHAR status[256];
+    swprintf_s(status, L"Go to %s: frame %d starts at %s.", wanted, panel.GetFrameBegin(), start);
+    m_toolbarManager.UpdateStatusline(status, STATUSBAR_FILE_INFO);
+
+    m_updateType = upAll;
+    InvalidateRect(hwnd, nullptr, FALSE);
 }
 
 void WinsapApp::SyncLockedLowerStart()
@@ -1683,6 +1756,14 @@ LRESULT WinsapApp::OnCommand(HWND hwnd, WPARAM wParam, LPARAM lParam)
                 InvalidateRect(hwnd, nullptr, FALSE);
             }
         }
+        break;
+
+    case ID_UP_GOTOTIME:  // Jump to a time position in upper panel
+        GoToTimePosition(hwnd, true);
+        break;
+
+    case ID_DOWN_GOTOTIME:  // Jump to a time position in lower panel
+        GoToTimePosition(hwnd, false);
         break;
 
     case ID_UP_NUMBEROFFRAMES:  // Set number of visible frames in upper panel
