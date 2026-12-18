@@ -2,12 +2,28 @@
 
 WinSap is the native Windows speech and audio analysis application.
 
-Open `src\winsap.sln` in Visual Studio 2022. The solution provides:
+Open `src\winsap.sln` in Visual Studio 2022 or newer. The solution provides:
 
 | Platform | Data model | Output |
 |----------|------------|--------|
 | x86 | File-backed access using small buffers | `bin\x86\<Configuration>\winsap32.exe` |
 | x64 | Loads binary audio data into memory | `bin\x64\<Configuration>\winsap.exe` |
+| ARM64 | Same 64-bit sources as x64 | `bin\arm64\<Configuration>\winsap.exe` |
+
+Or build from PowerShell:
+
+```powershell
+.\build.ps1                          # Release x64, x86 and ARM64
+.\build.ps1 -Platform ARM64          # one platform: x64, x86 or ARM64
+.\build.ps1 -Configuration Debug
+```
+
+`build.ps1` finds Visual Studio through `vswhere` and builds each platform with
+the newest installed platform toolset (v143 for Visual Studio 2022, newer for
+later versions) and the newest MSVC that has a compiler for it, so a newer
+Visual Studio or a leftover side-by-side MSVC does not break the build. ARM64
+needs "MSVC C++ ARM64/ARM64EC build tools (Latest)" from the Visual Studio
+Installer; without it the default build skips ARM64 with a warning.
 
 ## Windows support
 
@@ -16,7 +32,8 @@ The current builds are supported on Windows 10 and Windows 11:
 | Build | Supported Windows installations |
 |-------|---------------------------------|
 | `winsap32.exe` | 32-bit Windows 10, or 64-bit Windows 10/11 through WOW64 |
-| `winsap.exe` | 64-bit Windows 10/11 |
+| `winsap.exe` (x64) | 64-bit Windows 10/11 |
+| `winsap.exe` (ARM64) | Windows 11 on ARM (for example Surface Pro X) |
 
 Restrictions:
 
@@ -25,8 +42,8 @@ Restrictions:
   and Visual C++ v14 runtime do not provide a supported deployment there.
 - The matching [Microsoft Visual C++ v14 Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist)
   must be installed: x86 for `winsap32.exe` and x64 for `winsap.exe`.
-- Neither executable is ARM64-native. Running under Windows on ARM emulation
-  has not been tested and is not currently supported.
+- The ARM64 build is compiled and linked but has not yet been tested on an
+  ARM64 device.
 
 ### File opening
 
