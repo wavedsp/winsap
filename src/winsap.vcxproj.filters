@@ -36,13 +36,12 @@
     <ClInclude Include="common\SpectrogramSettings.h"><Filter>Common</Filter></ClInclude>
     <ClInclude Include="common\targetver.h"><Filter>Common</Filter></ClInclude>
     <ClInclude Include="common\ToolbarManager.h"><Filter>Common</Filter></ClInclude>
+    <ClInclude Include="common\Version.h"><Filter>Common</Filter></ClInclude>
     <ClInclude Include="x86\AudioPlayer.h"><Filter>x86</Filter></ClInclude>
     <ClInclude Include="x86\Panel.h"><Filter>x86</Filter></ClInclude>
-    <ClInclude Include="x86\Version.h"><Filter>x86</Filter></ClInclude>
     <ClInclude Include="x86\WinsapApp.h"><Filter>x86</Filter></ClInclude>
     <ClInclude Include="x64\AudioPlayer.h"><Filter>x64</Filter></ClInclude>
     <ClInclude Include="x64\Panel.h"><Filter>x64</Filter></ClInclude>
-    <ClInclude Include="x64\Version.h"><Filter>x64</Filter></ClInclude>
     <ClInclude Include="x64\WinsapApp.h"><Filter>x64</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>

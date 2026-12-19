@@ -73,6 +73,11 @@
     <IntDir>$(SolutionDir)..\build\arm64\$(Configuration)\</IntDir>
     <TargetName>winsap</TargetName>
   </PropertyGroup>
+  <!-- The version is set only in common\Version.h; the manifest identity takes it from there. -->
+  <PropertyGroup>
+    <WinsapVersionHeader>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)common\Version.h'))</WinsapVersionHeader>
+    <WinsapVersion>$([System.Text.RegularExpressions.Regex]::Replace($(WinsapVersionHeader), '(?s).*#define WINSAP_VERSION_MAJOR\s+(\d+).*#define WINSAP_VERSION_MINOR\s+(\d+).*#define WINSAP_VERSION_PATCH\s+(\d+).*', '$1.$2.$3'))</WinsapVersion>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)'=='Debug'">
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
@@ -93,6 +98,7 @@
     </Link>
     <Manifest>
       <AdditionalManifestFiles>$(ProjectDir)winsap.manifest</AdditionalManifestFiles>
+      <AssemblyIdentity>Winsap.winsap, type=win32, version=$(WinsapVersion).0, processorArchitecture=*</AssemblyIdentity>
     </Manifest>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Platform)'=='Win32'">
@@ -187,11 +193,10 @@
     <ClInclude Include="common\ToolbarManager.h" />
     <ClInclude Include="x86\AudioPlayer.h" />
     <ClInclude Include="x86\Panel.h" />
-    <ClInclude Include="x86\Version.h" />
     <ClInclude Include="x86\WinsapApp.h" />
     <ClInclude Include="x64\AudioPlayer.h" />
     <ClInclude Include="x64\Panel.h" />
-    <ClInclude Include="x64\Version.h" />
+    <ClInclude Include="common\Version.h" />
     <ClInclude Include="x64\WinsapApp.h" />
   </ItemGroup>
   <ItemGroup>

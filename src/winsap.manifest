@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity
-    version="3.1.0.0"
-    processorArchitecture="*"
-    name="Winsap.winsap"
-    type="win32"
-  />
   <description>Winsap Audio Analysis Tool</description>
   <dependency>
     <dependentAssembly>
